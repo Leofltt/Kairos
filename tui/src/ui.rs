@@ -604,8 +604,8 @@ fn draw_pty(
         let screen = p.screen();
         let (s_rows, s_cols) = screen.size();
         let buf = frame.buffer_mut();
-        for row in 0..inner.height.min(s_rows) {
-            for col in 0..inner.width.min(s_cols) {
+        for row in 0..inner.height.min(s_rows.get()) {
+            for col in 0..inner.width.min(s_cols.get()) {
                 if let Some(cell) = screen.cell(row, col) {
                     let x = inner.x + col;
                     let y = inner.y + row;

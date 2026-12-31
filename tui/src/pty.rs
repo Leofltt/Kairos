@@ -1,6 +1,7 @@
 use portable_pty::{native_pty_system, CommandBuilder, MasterPty, PtySize};
 use std::collections::VecDeque;
 use std::io::{Read, Write};
+use std::num::NonZeroU16;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -48,7 +49,11 @@ impl PtySession {
 
         // Keep vt100 scrollback at 0 to avoid vt100 0.15's scrollback subtraction panic;
         // scrollback is managed safely via `history` below.
-        let parser = Arc::new(Mutex::new(vt100::Parser::new(rows.max(1), cols.max(1), 0)));
+        let parser = Arc::new(Mutex::new(vt100::Parser::new(
+            NonZeroU16::new(rows.max(1)).unwrap(),
+            NonZeroU16::new(cols.max(1)).unwrap(),
+            0,
+        )));
         let history = Arc::new(Mutex::new(VecDeque::from([String::new()])));
         let exited = Arc::new(AtomicBool::new(false));
 
@@ -104,7 +109,7 @@ impl PtySession {
             pixel_height: 0,
         });
         if let Ok(mut p) = self.parser.lock() {
-            p.set_size(r, c);
+            p.set_size(NonZeroU16::new(r).unwrap(), NonZeroU16::new(c).unwrap());
         }
     }
 
